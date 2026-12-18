@@ -59,7 +59,7 @@
       box-shadow: none;
     }
 
-    /* Durum noktası & Ayarlar ikonu */
+    /* Durum noktası & Üst sağ butonlar */
     #dot {
       position: fixed;
       top: 10px;
@@ -73,11 +73,18 @@
     }
     #dot.connecting { background: #facc15; box-shadow: 0 0 8px #facc15; }
     #dot.connected { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    #dot.demo { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
 
-    #gear {
+    .top-actions {
       position: fixed;
       top: 8px;
       right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 50;
+    }
+
+    .icon-btn {
       width: 34px;
       height: 34px;
       border-radius: 10px;
@@ -87,9 +94,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
-      z-index: 50;
     }
 
     /* Üst Logo ve FC Mobile Kartı */
@@ -371,7 +377,7 @@
       margin-bottom: 12px;
     }
 
-    /* Alt Kontrol Çubuğu (Çakışmasız) */
+    /* Alt Kontrol Çubuğu */
     .bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -386,13 +392,14 @@
       border: 1.5px solid var(--gold);
       border-radius: 12px;
       padding: 10px 4px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
     .btn.primary { background: var(--gold); color: #14103B; }
     .btn.blue { background: var(--blue-dark); border-color: #4fa3ff; }
     .btn.red { background: var(--red-dark); border-color: #ff6b81; }
+    .btn.active-demo { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
     /* Ayarlar Modal */
     .modal-backdrop {
@@ -416,7 +423,7 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .modal h2 {
@@ -447,7 +454,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .modal-actions .btn { flex: 1; }
+    .modal-actions .btn { flex: 1; min-width: 90px; }
 
     #statusText {
       font-size: 12px;
@@ -459,7 +466,10 @@
 </head>
 <body>
   <div id="dot" title="Bağlantı Durumu"></div>
-  <button id="gear" aria-label="Ayarlar">⚙</button>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnFsTop" title="Tam Ekran">⛶</button>
+    <button class="icon-btn" id="gear" aria-label="Ayarlar">⚙</button>
+  </div>
 
   <main class="app">
     <section class="top">
@@ -569,6 +579,10 @@
         <button class="btn red" id="btnDisconnect">Kes</button>
       </div>
       <div class="modal-actions">
+        <button class="btn" id="btnDemo">Demo Başlat</button>
+        <button class="btn" id="btnFsModal">Tam Ekran</button>
+      </div>
+      <div class="modal-actions">
         <button class="btn" id="btnTransparent">Şeffaf Mod</button>
         <button class="btn" id="btnResetScores">Skor Sıfırla</button>
         <button class="btn" id="btnClose">Kapat</button>
@@ -581,6 +595,10 @@
     let sScore = 0;
     let tScore = 0;
     let queue = [];
+    let demoTimer = null;
+    let demoPlayers = new Map();
+
+    const DEMO_NAMES = ['Kerem_63', 'EmreFC', 'ArdaGol', 'Mert10', 'Burak_GS', 'YusufVIP', 'CanerPRO', 'Kaan07', 'Halil_TR', 'Omer_FC', 'Deniz99', 'EfeKral'];
 
     const colLeft = document.getElementById('colLeft');
     const colRight = document.getElementById('colRight');
@@ -590,6 +608,7 @@
     const dot = document.getElementById('dot');
     const statusText = document.getElementById('statusText');
     const modal = document.getElementById('modal');
+    const btnDemo = document.getElementById('btnDemo');
 
     function renderQueue() {
       colLeft.innerHTML = '';
@@ -615,14 +634,74 @@
       }[m]));
     }
 
-    // Socket.io olayları
+    // Tam Ekran Aç / Kapat
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+    }
+
+    // Demo Modu
+    function updateDemoQueue() {
+      queue = Array.from(demoPlayers.values())
+        .sort((a, b) => b.points - a.points)
+        .slice(0, 10);
+      renderQueue();
+    }
+
+    function toggleDemo() {
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+        btnDemo.textContent = 'Demo Başlat';
+        btnDemo.classList.remove('active-demo');
+        dot.className = '';
+        statusText.textContent = 'Demo modu durduruldu.';
+        return;
+      }
+
+      demoPlayers.clear();
+      btnDemo.textContent = 'Demo Durdur';
+      btnDemo.classList.add('active-demo');
+      dot.className = 'demo';
+      statusText.textContent = 'Demo modu aktif (test verisi akıyor)';
+
+      // İlk 5 oyuncuyu hemen doldur
+      for (let i = 0; i < 5; i++) {
+        const name = DEMO_NAMES[i];
+        demoPlayers.set(name, { uniqueId: name, nickname: name, points: (5 - i) * 50 });
+      }
+      updateDemoQueue();
+
+      demoTimer = setInterval(() => {
+        const name = DEMO_NAMES[Math.floor(Math.random() * DEMO_NAMES.length)];
+        const existing = demoPlayers.get(name) || { uniqueId: name, nickname: name, points: 0 };
+        const roll = Math.random();
+        let add = 2; // yorum
+        if (roll > 0.85) add = 500;      // Kalp (10)
+        else if (roll > 0.65) add = 250; // Nazar (5)
+        else if (roll > 0.35) add = 50;  // 1 jeton
+        existing.points += add;
+        demoPlayers.set(name, existing);
+        updateDemoQueue();
+      }, 1600);
+    }
+
+    // Socket.io olayları (Demo kapalıyken günceller)
     socket.on('state_update', data => {
+      if (demoTimer) return;
       queue = data.queue || [];
       renderQueue();
       dot.className = data.connected ? 'connected' : '';
     });
 
     socket.on('status', data => {
+      if (demoTimer) return;
       statusText.textContent = data.message || '';
       dot.className = data.state === 'connected' ? 'connected' : data.state === 'connecting' ? 'connecting' : '';
     });
@@ -630,8 +709,14 @@
     // Butonlar
     document.getElementById('btnNext').onclick = () => {
       if (queue.length > 0) {
-        oppBar.textContent = `⚔️ ${queue[0].nickname || queue[0].uniqueId}`;
-        socket.emit('pop_first');
+        const first = queue[0];
+        oppBar.textContent = `⚔️ ${first.nickname || first.uniqueId}`;
+        if (demoTimer) {
+          demoPlayers.delete(first.uniqueId);
+          updateDemoQueue();
+        } else {
+          socket.emit('pop_first');
+        }
       } else {
         oppBar.textContent = 'Rakip bekleniyor';
       }
@@ -641,20 +726,29 @@
     document.getElementById('btnPlusT').onclick = () => { tScore++; tScoreEl.textContent = tScore; };
     document.getElementById('btnClear').onclick = () => {
       if (confirm('Sıra listesi tamamen temizlensin mi?')) {
-        socket.emit('reset_queue');
+        if (demoTimer) {
+          demoPlayers.clear();
+          updateDemoQueue();
+        } else {
+          socket.emit('reset_queue');
+        }
         oppBar.textContent = 'Rakip bekleniyor';
       }
     };
 
-    // Ayarlar Modal
+    // Ayarlar & Tam Ekran Butonları
     document.getElementById('gear').onclick = () => modal.classList.add('open');
     document.getElementById('btnClose').onclick = () => modal.classList.remove('open');
+    document.getElementById('btnFsTop').onclick = toggleFullscreen;
+    document.getElementById('btnFsModal').onclick = toggleFullscreen;
+    btnDemo.onclick = toggleDemo;
 
     document.getElementById('fcInput').oninput = e => {
       document.getElementById('fcName').textContent = e.target.value || 'simurgg';
     };
 
     document.getElementById('btnConnect').onclick = () => {
+      if (demoTimer) toggleDemo();
       const user = document.getElementById('ttUser').value.trim();
       if (user) socket.emit('connect_tiktok', user);
     };
