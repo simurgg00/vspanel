@@ -49,10 +49,17 @@ const scores = { y: 0, t: 0 };
 // Eski (1.x) ve yeni (2.x) veri biçimlerini ikisini de destekler
 function userOf(data) {
   const u = data.user || {};
-  const pic = u.profilePicture && u.profilePicture.url && u.profilePicture.url[0];
+  const pic = (u.profilePicture && u.profilePicture.url && u.profilePicture.url[0]) ||
+              (u.avatarThumb && u.avatarThumb.urlList && u.avatarThumb.urlList[0]);
+  const nickname = u.nickname || data.nickname || '';
+  // Kullanıcı kimliği farklı sürümlerde farklı alanda gelebilir: sırayla dene
+  const rawId = u.uniqueId || u.displayId || data.uniqueId || data.displayId ||
+                u.userId || data.userId || u.idStr || u.id || u.secUid || data.secUid;
+  let uniqueId = rawId !== undefined && rawId !== null && rawId !== '' ? String(rawId) : '';
+  if (!uniqueId && nickname) uniqueId = 'nick:' + nickname; // son çare: takma ad
   return {
-    uniqueId: u.uniqueId || data.uniqueId,
-    nickname: u.nickname || data.nickname,
+    uniqueId,
+    nickname,
     profilePictureUrl: pic || data.profilePictureUrl || ''
   };
 }
@@ -111,7 +118,10 @@ function broadcastState(immediate) {
 function handleChat(data) {
   const p = getOrCreatePlayer(data);
   if (!p) {
-    console.log('[chat] kullanıcı kimliği okunamadı, ham veri:', JSON.stringify(data).slice(0, 300));
+    // Teşhis için: kullanıcı nesnesinin alanlarını ve yorumu yaz (common kısmı atlanır)
+    const u = data && data.user;
+    console.log('[chat] kullanıcı kimliği okunamadı. Üst alanlar:', Object.keys(data || {}).join(','),
+      '| user:', u ? JSON.stringify(u).slice(0, 600) : 'YOK', '| comment:', data && data.comment);
     return;
   }
   p.points += RULES.COMMENT_POINTS;
