@@ -126,7 +126,21 @@ function handleChat(data) {
   }
   p.points += RULES.COMMENT_POINTS;
 
-  const comment = data.comment || '';
+  // tiktok-live-connector 1.x ve 2.x sürümlerindeki tüm olası yorum alanlarını dene
+  const comment = String(
+    data.comment ||
+    data.text ||
+    data.content ||
+    data.message ||
+    (data.common && data.common.describe) ||
+    ''
+  ).trim();
+
+  // Teşhis için: yorum yine boş gelirse hangi alanların geldiğini logla
+  if (!comment) {
+    console.log('[chat-DEBUG] Yorum boş! Gelen alanlar:', Object.keys(data || {}).join(','));
+  }
+
   const text = comment.toLowerCase();
   if (/\bvs\b/.test(text)) {
     p.inQueue = true;
