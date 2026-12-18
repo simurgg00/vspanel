@@ -131,10 +131,10 @@
 
     .opponent-bar::before { content: "KİMLE OYNUYORUM"; display: block; font-size: 11px; letter-spacing: 1.5px; color: #fff; opacity: 0.8; margin-bottom: 2px; }
 
-    /* ŞERİT MODU: geniş ve alçak pencereler için yatay düzen (yükseklik pencereye göre uzar) */
+    /* ŞERİT MODU: geniş ve alçak pencereler için yatay düzen */
     body.strip .app {
       height: var(--sh, 250px); display: grid;
-      grid-template-columns: 290px 1fr 280px; grid-template-rows: auto 1fr auto auto;
+      grid-template-columns: 280px 1fr 270px; grid-template-rows: auto auto 1fr;
       gap: 6px 10px; padding: 8px 8px 8px 24px;
     }
     body.strip .app > * { min-width: 0; }
@@ -143,24 +143,20 @@
     body.strip .score-box { padding: 6px 4px; }
     body.strip .score-num { font-size: 34px; }
     body.strip .vs-badge { font-size: 20px; }
-    body.strip .opponent-bar {
-      grid-column: 1; grid-row: 2; margin: 0; padding: 8px 10px;
-      display: flex; flex-direction: column; justify-content: center;
-      white-space: normal; overflow: hidden; font-size: 24px; line-height: 1.15; word-break: break-word;
-    }
-    body.strip .opponent-bar::before { font-size: 12px; margin-bottom: 4px; }
-    body.strip .bar { grid-column: 1; grid-row: 3 / 5; align-self: end; margin: 0; }
+    body.strip .opponent-bar { grid-column: 1; grid-row: 2; margin: 0; padding: 5px 10px; font-size: 17px; border-width: 1.5px; }
+    body.strip .opponent-bar::before { font-size: 10px; margin-bottom: 1px; }
+    body.strip .bar { grid-column: 1; grid-row: 3; align-self: end; margin: 0; }
     body.strip .btn { padding: 8px 2px; font-size: 13px; }
-    body.strip .queue-grid { grid-column: 2; grid-row: 1 / 5; margin: 0; gap: 6px; }
+    body.strip .queue-grid { grid-column: 2; grid-row: 1 / 4; margin: 0; gap: 6px; }
     body.strip .queue-col { gap: 6px; height: 100%; }
-    body.strip .slot { flex: 1; min-height: 36px; padding: 4px 10px; font-size: 14px; }
-    body.strip .gifts { grid-column: 3; grid-row: 1 / 3; margin: 26px 0 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 6px; }
-    body.strip .gift-card { flex-direction: row; justify-content: space-between; padding: 4px 12px; }
-    body.strip .gift-top { font-size: 14px; flex-wrap: nowrap; gap: 6px; }
-    body.strip .gift-icon { width: 22px; height: 22px; }
-    body.strip .gift-pts { font-size: 22px; }
-    body.strip .info-row { grid-column: 3; grid-row: 3; margin: 0; gap: 10px; font-size: 13px; flex-wrap: wrap; }
-    body.strip .cta { grid-column: 3; grid-row: 4; margin: 0; align-self: end; font-size: 15px; }
+    body.strip .slot { flex: 1; min-height: 34px; padding: 4px 10px; font-size: 14px; }
+    body.strip .gifts { grid-column: 3; grid-row: 1; margin: 24px 0 0; gap: 5px; align-self: start; }
+    body.strip .gift-card { padding: 6px 2px; border-radius: 12px; }
+    body.strip .gift-top { font-size: 11px; gap: 3px; }
+    body.strip .gift-icon { width: 15px; height: 15px; }
+    body.strip .gift-pts { font-size: 17px; }
+    body.strip .info-row { grid-column: 3; grid-row: 2; margin: 0; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+    body.strip .cta { grid-column: 3; grid-row: 3; margin: 0; align-self: end; font-size: 14px; }
     body.strip .top-actions { top: 4px; right: 4px; opacity: 0.35; }
     body.strip .icon-btn { width: 26px; height: 26px; font-size: 13px; border-radius: 8px; }
     body.strip #dot { top: 8px; left: 8px; }
@@ -329,7 +325,7 @@
       stage.style.transform = 'none';
       const W = strip ? 1000 : 400;
       stage.style.width = W + 'px';
-      if (strip) stage.style.setProperty('--sh', Math.round(Math.max(250, Math.min(700, vh / vw * W))) + 'px');
+      if (strip) stage.style.setProperty('--sh', Math.round(Math.max(250, Math.min(300, vh / vw * W))) + 'px');
       const H = stage.offsetHeight || 1;
       const s = Math.min(vw / W, vh / H, 2);
       stage.style.transform = `scale(${s})`;
