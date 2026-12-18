@@ -273,12 +273,17 @@
         <label>FC Mobile Adı</label>
         <input id="fcInput" type="text" value="simurgg" />
       </div>
+      <div class="field">
+        <label>Yönetici şifresi (sunucuda ADMIN_TOKEN varsa)</label>
+        <input id="adminToken" type="password" placeholder="boşsa şifre kullanılmaz" />
+      </div>
       <div id="statusText">Sunucu bekleniyor...</div>
       <div class="modal-actions">
         <button class="btn primary" id="btnConnect">Bağlan</button>
         <button class="btn red" id="btnDisconnect">Kes</button>
       </div>
       <div class="modal-actions">
+        <button class="btn" id="btnTestChat">Test yorum (vs)</button>
         <button class="btn" id="btnDemo">Demo Başlat</button>
         <button class="btn" id="btnFsModal">Tam Ekran</button>
       </div>
@@ -292,7 +297,13 @@
   </div>
 
   <script>
-    const socket = io();
+    function loadToken() {
+      try { return localStorage.getItem('vspanel_token') || ''; } catch (_) { return ''; }
+    }
+    function saveToken(t) {
+      try { localStorage.setItem('vspanel_token', t); } catch (_) {}
+    }
+    const socket = io({ auth: { token: loadToken() } });
     let sScore = 0;
     let tScore = 0;
     let queue = [];
@@ -416,6 +427,10 @@
       if (demoTimer) return;
       queue = data.queue || [];
       renderQueue();
+      if (data.scores) {
+        sScore = data.scores.y; tScore = data.scores.t;
+        sScoreEl.textContent = sScore; tScoreEl.textContent = tScore;
+      }
       dot.className = data.connected ? 'connected' : '';
     });
 
@@ -423,6 +438,30 @@
       if (demoTimer) return;
       statusText.textContent = data.message || '';
       dot.className = data.state === 'connected' ? 'connected' : data.state === 'connecting' ? 'connecting' : '';
+    });
+
+    // Gelen son yorum/hediye ayarlar penceresinde görünür: bağlantının çalıştığını anlamak için
+    socket.on('event_log', ev => {
+      if (demoTimer) return;
+      if (ev.type === 'chat') {
+        statusText.textContent = `💬 ${ev.user}: ${ev.text}${ev.inQueue ? ' ✅ sırada' : ' (sıra için "vs" yaz)'}`;
+      } else if (ev.type === 'gift') {
+        statusText.textContent = `🎁 ${ev.user}: ${ev.giftName} (+${ev.points} P)`;
+      }
+    });
+
+    socket.on('auth', info => {
+      if (!info.admin && info.tokenRequired) {
+        statusText.textContent = 'Sadece izleme modu: yönetmek için Ayarlar\'dan şifreyi gir.';
+      }
+    });
+
+    socket.on('connect_error', () => {
+      statusText.textContent = 'Sunucuya ulaşılamıyor (uyanıyor olabilir), tekrar deneniyor...';
+      dot.className = '';
+    });
+    socket.on('disconnect', () => {
+      if (!demoTimer) { statusText.textContent = 'Sunucu bağlantısı koptu, yeniden deneniyor...'; dot.className = ''; }
     });
 
     document.getElementById('btnNext').onclick = () => {
@@ -440,8 +479,12 @@
       }
     };
 
-    document.getElementById('btnPlusY').onclick = () => { sScore++; sScoreEl.textContent = sScore; };
-    document.getElementById('btnPlusT').onclick = () => { tScore++; tScoreEl.textContent = tScore; };
+    document.getElementById('btnPlusY').onclick = () => {
+      if (demoTimer) { sScore++; sScoreEl.textContent = sScore; } else socket.emit('score_add', 'y');
+    };
+    document.getElementById('btnPlusT').onclick = () => {
+      if (demoTimer) { tScore++; tScoreEl.textContent = tScore; } else socket.emit('score_add', 't');
+    };
     document.getElementById('btnClear').onclick = () => {
       if (confirm('Sıra listesi tamamen temizlensin mi?')) {
         if (demoTimer) {
@@ -475,6 +518,22 @@
       sScore = 0; tScore = 0;
       sScoreEl.textContent = '0';
       tScoreEl.textContent = '0';
+      if (!demoTimer) socket.emit('score_reset');
+    };
+
+    // Yönetici şifresi: kaydedilir ve soket yeni şifreyle yeniden bağlanır
+    const tokenInput = document.getElementById('adminToken');
+    tokenInput.value = loadToken();
+    tokenInput.onchange = () => {
+      saveToken(tokenInput.value.trim());
+      socket.auth = { token: tokenInput.value.trim() };
+      socket.disconnect().connect();
+    };
+
+    // Test yorum: TikTok'a bağlanmadan sunucu + ekran hattını dener
+    document.getElementById('btnTestChat').onclick = () => {
+      if (demoTimer) toggleDemo();
+      socket.emit('test_chat', 'vs');
     };
 
     const btnLayout = document.getElementById('btnLayout');
