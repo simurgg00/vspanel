@@ -154,9 +154,10 @@
     body.strip .queue-grid { grid-column: 2; grid-row: 1 / 5; margin: 0; gap: 6px; }
     body.strip .queue-col { gap: 6px; height: 100%; }
     body.strip .slot { flex: 1; min-height: 36px; padding: 4px 10px; font-size: 14px; }
-    body.strip .gifts { grid-column: 3; grid-row: 1 / 3; margin: 0; gap: 6px; align-items: stretch; }
-    body.strip .gift-card { padding: 6px 2px; }
-    body.strip .gift-top { font-size: 12px; flex-wrap: wrap; }
+    body.strip .gifts { grid-column: 3; grid-row: 1 / 3; margin: 26px 0 0; display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: 6px; }
+    body.strip .gift-card { flex-direction: row; justify-content: space-between; padding: 4px 12px; }
+    body.strip .gift-top { font-size: 14px; flex-wrap: nowrap; gap: 6px; }
+    body.strip .gift-icon { width: 22px; height: 22px; }
     body.strip .gift-pts { font-size: 22px; }
     body.strip .info-row { grid-column: 3; grid-row: 3; margin: 0; gap: 10px; font-size: 13px; flex-wrap: wrap; }
     body.strip .cta { grid-column: 3; grid-row: 4; margin: 0; align-self: end; font-size: 15px; }
