@@ -7,8 +7,8 @@
   <script src="/socket.io/socket.io.js"></script>
   <style>
     :root {
-      --bg-dark: #0D0B26;
-      --bg-card: #14103B;
+      --bg-dark: transparent;
+      --bg-card: rgba(20, 16, 59, 0.78);
       --gold: #FCD116;
       --gold-dim: #b89600;
       --red: #E31847;
@@ -21,11 +21,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
       width: 100%; height: 100%;
-      background: var(--bg-dark); color: var(--text);
+      background: transparent !important;
+      background-color: transparent !important;
+      color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       overflow: hidden;
     }
-    body.transparent-mode { background: transparent !important; }
 
     /* Otomatik ölçekleme sahnesi */
     #stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
@@ -33,13 +34,21 @@
     .app {
       width: 100%;
       display: flex; flex-direction: column;
-      border-left: 3px solid var(--gold); border-right: 3px solid var(--gold);
+      border-left: 3px solid rgba(252, 209, 22, 0.75);
+      border-right: 3px solid rgba(252, 209, 22, 0.75);
       padding: 12px 12px 16px;
-      background: radial-gradient(circle at top, #1b164d 0%, var(--bg-dark) 65%);
-      box-shadow: inset 0 0 24px rgba(252, 209, 22, 0.12);
+      background: transparent !important;
+      box-shadow: none;
       position: relative;
     }
-    body.transparent-mode .app { background: transparent !important; border-color: rgba(252, 209, 22, 0.6); box-shadow: none; }
+
+    /* İstersen ayarlardan koyu arka plana dönmek için */
+    body.solid-mode { background: #0D0B26 !important; }
+    body.solid-mode .app {
+      background: radial-gradient(circle at top, #1b164d 0%, #0D0B26 65%) !important;
+      border-color: var(--gold);
+      box-shadow: inset 0 0 24px rgba(252, 209, 22, 0.12);
+    }
 
     #dot { position: fixed; top: 10px; left: 10px; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; z-index: 50; }
     #dot.connecting { background: #facc15; box-shadow: 0 0 8px #facc15; }
@@ -65,14 +74,14 @@
 
     .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
     .score-box { border-radius: 16px; padding: 10px 8px; text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
-    .score-box.streamer { background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%); border: 1.5px solid #4fa3ff; }
-    .score-box.followers { background: linear-gradient(180deg, var(--red-card) 0%, var(--red-dark) 100%); border: 1.5px solid #ff6b81; }
+    .score-box.streamer { background: linear-gradient(180deg, rgba(22, 96, 199, 0.9) 0%, rgba(13, 58, 125, 0.9) 100%); border: 1.5px solid #4fa3ff; }
+    .score-box.followers { background: linear-gradient(180deg, rgba(199, 22, 54, 0.9) 0%, rgba(125, 13, 33, 0.9) 100%); border: 1.5px solid #ff6b81; }
     .score-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; opacity: 0.95; }
     .score-num { font-size: 46px; font-weight: 900; line-height: 1.05; text-shadow: 0 3px 8px rgba(0,0,0,0.4); }
     .vs-badge { color: var(--gold); font-size: 28px; font-weight: 900; font-style: italic; text-shadow: 0 2px 10px rgba(252, 209, 22, 0.5); }
 
     .opponent-bar {
-      background: rgba(20, 16, 59, 0.92); border: 2px solid var(--gold); border-radius: 14px;
+      background: rgba(20, 16, 59, 0.85); border: 2px solid var(--gold); border-radius: 14px;
       padding: 10px 14px; text-align: center; font-size: 18px; font-weight: 800; color: var(--gold);
       margin-bottom: 12px; box-shadow: 0 0 14px rgba(252, 209, 22, 0.2);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -80,16 +89,16 @@
 
     .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
     .divider::before, .divider::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-    .divider span { color: var(--gold); font-size: 20px; font-weight: 900; letter-spacing: 2px; }
+    .divider span { color: var(--gold); font-size: 20px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 2px 6px rgba(0,0,0,0.7); }
 
     .queue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; list-style: none; margin-bottom: 12px; flex: 1; }
     .queue-col { display: flex; flex-direction: column; gap: 8px; list-style: none; min-width: 0; }
     .slot {
       display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 12px;
-      background: rgba(20, 16, 59, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.14); font-size: 14px; font-weight: 700;
+      background: rgba(20, 16, 59, 0.78); border: 1.5px solid rgba(255, 255, 255, 0.18); font-size: 14px; font-weight: 700;
     }
-    .slot.empty { background: rgba(13, 11, 38, 0.55); border: 1.5px dashed rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.35); }
-    .slot.rank-1 { border-color: var(--gold); background: linear-gradient(90deg, rgba(252, 209, 22, 0.22), rgba(20, 16, 59, 0.92)); box-shadow: 0 0 12px rgba(252, 209, 22, 0.25); }
+    .slot.empty { background: rgba(13, 11, 38, 0.42); border: 1.5px dashed rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.45); }
+    .slot.rank-1 { border-color: var(--gold); background: linear-gradient(90deg, rgba(252, 209, 22, 0.28), rgba(20, 16, 59, 0.88)); box-shadow: 0 0 12px rgba(252, 209, 22, 0.25); }
     .slot.rank-2 { border-color: #cbd5e1; }
     .slot.rank-3 { border-color: #d97706; }
     .rank-num { width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
@@ -99,21 +108,21 @@
     .slot-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .slot-pts { color: var(--gold); font-weight: 900; font-size: 13px; flex-shrink: 0; }
 
-    .cta { text-align: center; font-size: 15px; font-weight: 800; margin-bottom: 10px; }
-    .cta span { background: var(--gold); color: #14103B; padding: 2px 8px; border-radius: 999px; font-weight: 900; margin: 0 2px; }
+    .cta { text-align: center; font-size: 15px; font-weight: 800; margin-bottom: 10px; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
+    .cta span { background: var(--gold); color: #14103B; padding: 2px 8px; border-radius: 999px; font-weight: 900; margin: 0 2px; text-shadow: none; }
 
     .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .gift-card {
-      background: rgba(20, 16, 59, 0.9); border: 1.5px solid var(--gold); border-radius: 14px; padding: 8px 4px;
+      background: rgba(20, 16, 59, 0.82); border: 1.5px solid var(--gold); border-radius: 14px; padding: 8px 4px;
       text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     }
     .gift-top { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: #e2e8f0; }
     .gift-pts { color: var(--gold); font-size: 19px; font-weight: 900; }
     .gift-icon { width: 18px; height: 18px; flex-shrink: 0; }
-    .info-row { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 13px; font-weight: 800; color: #f1f5f9; margin-bottom: 12px; }
+    .info-row { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 13px; font-weight: 800; color: #f1f5f9; margin-bottom: 12px; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }
 
-    .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid rgba(252, 209, 22, 0.25); }
-    .btn { background: var(--bg-card); color: #fff; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 4px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid rgba(252, 209, 22, 0.3); }
+    .btn { background: rgba(20, 16, 59, 0.88); color: #fff; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 4px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .btn.primary { background: var(--gold); color: #14103B; }
     .btn.blue { background: var(--blue-dark); border-color: #4fa3ff; }
     .btn.red { background: var(--red-dark); border-color: #ff6b81; }
@@ -121,10 +130,10 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 380px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .modal { width: 100%; max-width: 380px; max-height: 92vh; overflow-y: auto; background: #14103B; border: 2px solid var(--gold); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
     .modal h2 { color: var(--gold); font-size: 18px; margin-bottom: 2px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
-    .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid rgba(252, 209, 22, 0.5); background: var(--bg-dark); color: #fff; font-size: 14px; }
+    .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid rgba(252, 209, 22, 0.5); background: #0D0B26; color: #fff; font-size: 14px; }
     .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .modal-actions .btn { flex: 1; min-width: 90px; }
     #statusText { font-size: 12px; color: var(--gold); text-align: center; min-height: 16px; }
@@ -288,7 +297,7 @@
         <button class="btn" id="btnFsModal">Tam Ekran</button>
       </div>
       <div class="modal-actions">
-        <button class="btn" id="btnTransparent">Şeffaf Mod</button>
+        <button class="btn" id="btnTransparent">Koyu Arka Plan</button>
         <button class="btn" id="btnResetScores">Skor Sıfırla</button>
         <button class="btn" id="btnLayout">Düzen: Otomatik</button>
         <button class="btn" id="btnClose">Kapat</button>
@@ -440,7 +449,6 @@
       dot.className = data.state === 'connected' ? 'connected' : data.state === 'connecting' ? 'connecting' : '';
     });
 
-    // Gelen son yorum/hediye ayarlar penceresinde görünür: bağlantının çalıştığını anlamak için
     socket.on('event_log', ev => {
       if (demoTimer) return;
       if (ev.type === 'chat') {
@@ -513,7 +521,13 @@
       if (user) socket.emit('connect_tiktok', user);
     };
     document.getElementById('btnDisconnect').onclick = () => socket.emit('disconnect_tiktok');
-    document.getElementById('btnTransparent').onclick = () => document.body.classList.toggle('transparent-mode');
+
+    const btnTransparent = document.getElementById('btnTransparent');
+    btnTransparent.onclick = () => {
+      const solid = document.body.classList.toggle('solid-mode');
+      btnTransparent.textContent = solid ? 'Şeffaf Mod' : 'Koyu Arka Plan';
+    };
+
     document.getElementById('btnResetScores').onclick = () => {
       sScore = 0; tScore = 0;
       sScoreEl.textContent = '0';
@@ -521,7 +535,6 @@
       if (!demoTimer) socket.emit('score_reset');
     };
 
-    // Yönetici şifresi: kaydedilir ve soket yeni şifreyle yeniden bağlanır
     const tokenInput = document.getElementById('adminToken');
     tokenInput.value = loadToken();
     tokenInput.onchange = () => {
@@ -530,7 +543,6 @@
       socket.disconnect().connect();
     };
 
-    // Test yorum: TikTok'a bağlanmadan sunucu + ekran hattını dener
     document.getElementById('btnTestChat').onclick = () => {
       if (demoTimer) toggleDemo();
       socket.emit('test_chat', 'vs');
