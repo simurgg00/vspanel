@@ -18,450 +18,143 @@
       --red-dark: #7d0d21;
       --text: #ffffff;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      min-height: 100vh;
-      background: var(--bg-dark);
-      color: var(--text);
+      width: 100%; height: 100%;
+      background: var(--bg-dark); color: var(--text);
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      overflow-x: hidden;
+      overflow: hidden;
     }
+    body.transparent-mode { background: transparent !important; }
 
-    body.transparent-mode {
-      background: transparent !important;
-    }
+    /* Otomatik ölçekleme sahnesi */
+    #stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
     .app {
       width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      border-left: 3px solid var(--gold);
-      border-right: 3px solid var(--gold);
+      display: flex; flex-direction: column;
+      border-left: 3px solid var(--gold); border-right: 3px solid var(--gold);
       padding: 12px 12px 16px;
       background: radial-gradient(circle at top, #1b164d 0%, var(--bg-dark) 65%);
       box-shadow: inset 0 0 24px rgba(252, 209, 22, 0.12);
       position: relative;
     }
+    body.transparent-mode .app { background: transparent !important; border-color: rgba(252, 209, 22, 0.6); box-shadow: none; }
 
-    body.transparent-mode .app {
-      background: transparent !important;
-      border-color: rgba(252, 209, 22, 0.6);
-      box-shadow: none;
-    }
-
-    /* Durum noktası & Üst sağ butonlar */
-    #dot {
-      position: fixed;
-      top: 10px;
-      left: 10px;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
-      z-index: 50;
-    }
+    #dot { position: fixed; top: 10px; left: 10px; width: 12px; height: 12px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; z-index: 50; }
     #dot.connecting { background: #facc15; box-shadow: 0 0 8px #facc15; }
     #dot.connected { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
     #dot.demo { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
 
-    .top-actions {
-      position: fixed;
-      top: 8px;
-      right: 10px;
-      display: flex;
-      gap: 6px;
-      z-index: 50;
-    }
-
+    .top-actions { position: fixed; top: 8px; right: 10px; display: flex; gap: 6px; z-index: 50; }
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: rgba(20, 16, 59, 0.85);
-      border: 1.5px solid var(--gold);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-      cursor: pointer;
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(20, 16, 59, 0.85); border: 1.5px solid var(--gold); color: var(--gold);
+      display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
     }
 
-    /* Üst Logo ve FC Mobile Kartı */
-    .top {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 14px;
-      margin-top: 6px;
-      margin-bottom: 12px;
-    }
-
+    .top { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 6px; margin-bottom: 12px; }
     .logo, .fc {
-      width: 112px;
-      height: 112px;
-      background: var(--gold);
-      border-radius: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-      overflow: hidden;
-      flex-shrink: 0;
+      width: 112px; height: 112px; background: var(--gold); border-radius: 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); overflow: hidden; flex-shrink: 0;
     }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .fc-label { color: #14103B; font-size: 11px; font-weight: 900; letter-spacing: 0.8px; margin-bottom: 4px; }
+    .fc-name { background: #14103B; color: #fff; font-size: 18px; font-weight: 800; padding: 6px 14px; border-radius: 999px; max-width: 96%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .score-box { border-radius: 16px; padding: 10px 8px; text-align: center; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
+    .score-box.streamer { background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%); border: 1.5px solid #4fa3ff; }
+    .score-box.followers { background: linear-gradient(180deg, var(--red-card) 0%, var(--red-dark) 100%); border: 1.5px solid #ff6b81; }
+    .score-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; opacity: 0.95; }
+    .score-num { font-size: 46px; font-weight: 900; line-height: 1.05; text-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+    .vs-badge { color: var(--gold); font-size: 28px; font-weight: 900; font-style: italic; text-shadow: 0 2px 10px rgba(252, 209, 22, 0.5); }
 
-    .fc-label {
-      color: #14103B;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      margin-bottom: 4px;
-    }
-
-    .fc-name {
-      background: #14103B;
-      color: #fff;
-      font-size: 18px;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 999px;
-      max-width: 96%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    /* Skor Tablosu */
-    .score {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .score-box {
-      border-radius: 16px;
-      padding: 10px 8px;
-      text-align: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .score-box.streamer {
-      background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
-      border: 1.5px solid #4fa3ff;
-    }
-
-    .score-box.followers {
-      background: linear-gradient(180deg, var(--red-card) 0%, var(--red-dark) 100%);
-      border: 1.5px solid #ff6b81;
-    }
-
-    .score-title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      opacity: 0.95;
-    }
-
-    .score-num {
-      font-size: 46px;
-      font-weight: 900;
-      line-height: 1.05;
-      text-shadow: 0 3px 8px rgba(0,0,0,0.4);
-    }
-
-    .vs-badge {
-      color: var(--gold);
-      font-size: 28px;
-      font-weight: 900;
-      font-style: italic;
-      text-shadow: 0 2px 10px rgba(252, 209, 22, 0.5);
-    }
-
-    /* Aktif Rakip Çubuğu */
     .opponent-bar {
-      background: rgba(20, 16, 59, 0.92);
-      border: 2px solid var(--gold);
-      border-radius: 14px;
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--gold);
-      margin-bottom: 12px;
-      box-shadow: 0 0 14px rgba(252, 209, 22, 0.2);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      background: rgba(20, 16, 59, 0.92); border: 2px solid var(--gold); border-radius: 14px;
+      padding: 10px 14px; text-align: center; font-size: 18px; font-weight: 800; color: var(--gold);
+      margin-bottom: 12px; box-shadow: 0 0 14px rgba(252, 209, 22, 0.2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
-    /* VS SIRASI Başlık */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    }
-    .divider span {
-      color: var(--gold);
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 2px;
-    }
+    .divider { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .divider span { color: var(--gold); font-size: 20px; font-weight: 900; letter-spacing: 2px; }
 
-    /* 10 Kişilik 2x5 Liste */
-    .queue-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      list-style: none;
-      margin-bottom: 12px;
-      flex: 1;
-    }
-
-    .queue-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      list-style: none;
-    }
-
+    .queue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; list-style: none; margin-bottom: 12px; flex: 1; }
+    .queue-col { display: flex; flex-direction: column; gap: 8px; list-style: none; min-width: 0; }
     .slot {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 6px 10px;
-      border-radius: 12px;
-      background: rgba(20, 16, 59, 0.85);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
-      font-size: 14px;
-      font-weight: 700;
+      display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 12px;
+      background: rgba(20, 16, 59, 0.85); border: 1.5px solid rgba(255, 255, 255, 0.14); font-size: 14px; font-weight: 700;
     }
-
-    .slot.empty {
-      background: rgba(13, 11, 38, 0.55);
-      border: 1.5px dashed rgba(255, 255, 255, 0.22);
-      color: rgba(255, 255, 255, 0.35);
-    }
-
-    .slot.rank-1 {
-      border-color: var(--gold);
-      background: linear-gradient(90deg, rgba(252, 209, 22, 0.22), rgba(20, 16, 59, 0.92));
-      box-shadow: 0 0 12px rgba(252, 209, 22, 0.25);
-    }
+    .slot.empty { background: rgba(13, 11, 38, 0.55); border: 1.5px dashed rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.35); }
+    .slot.rank-1 { border-color: var(--gold); background: linear-gradient(90deg, rgba(252, 209, 22, 0.22), rgba(20, 16, 59, 0.92)); box-shadow: 0 0 12px rgba(252, 209, 22, 0.25); }
     .slot.rank-2 { border-color: #cbd5e1; }
     .slot.rank-3 { border-color: #d97706; }
-
-    .rank-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
+    .rank-num { width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; flex-shrink: 0; }
     .slot.rank-1 .rank-num { background: var(--gold); color: #14103B; }
     .slot.rank-2 .rank-num { background: #cbd5e1; color: #0f172a; }
     .slot.rank-3 .rank-num { background: #d97706; color: #fff; }
+    .slot-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .slot-pts { color: var(--gold); font-weight: 900; font-size: 13px; flex-shrink: 0; }
 
-    .slot-name {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .cta { text-align: center; font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .cta span { background: var(--gold); color: #14103B; padding: 2px 8px; border-radius: 999px; font-weight: 900; margin: 0 2px; }
 
-    .slot-pts {
-      color: var(--gold);
-      font-weight: 900;
-      font-size: 13px;
-      flex-shrink: 0;
-    }
-
-    /* CTA & Hediye Puan Kartları */
-    .cta {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-    .cta span {
-      background: var(--gold);
-      color: #14103B;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 900;
-      margin: 0 2px;
-    }
-
-    .gifts {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
+    .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .gift-card {
-      background: rgba(20, 16, 59, 0.9);
-      border: 1.5px solid var(--gold);
-      border-radius: 14px;
-      padding: 8px 4px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
+      background: rgba(20, 16, 59, 0.9); border: 1.5px solid var(--gold); border-radius: 14px; padding: 8px 4px;
+      text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     }
+    .gift-top { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .gift-pts { color: var(--gold); font-size: 19px; font-weight: 900; }
+    .gift-icon { width: 18px; height: 18px; flex-shrink: 0; }
+    .info-row { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 13px; font-weight: 800; color: #f1f5f9; margin-bottom: 12px; }
 
-    .gift-top {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #e2e8f0;
-    }
-
-    .gift-pts {
-      color: var(--gold);
-      font-size: 19px;
-      font-weight: 900;
-    }
-
-    .gift-icon {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-
-    .info-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 18px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #f1f5f9;
-      margin-bottom: 12px;
-    }
-
-    /* Alt Kontrol Çubuğu */
-    .bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(252, 209, 22, 0.25);
-    }
-
-    .btn {
-      background: var(--bg-card);
-      color: #fff;
-      border: 1.5px solid var(--gold);
-      border-radius: 12px;
-      padding: 10px 4px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding-top: 8px; border-top: 1px solid rgba(252, 209, 22, 0.25); }
+    .btn { background: var(--bg-card); color: #fff; border: 1.5px solid var(--gold); border-radius: 12px; padding: 10px 4px; font-size: 13px; font-weight: 800; cursor: pointer; }
     .btn.primary { background: var(--gold); color: #14103B; }
     .btn.blue { background: var(--blue-dark); border-color: #4fa3ff; }
     .btn.red { background: var(--red-dark); border-color: #ff6b81; }
     .btn.active-demo { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
-    /* Ayarlar Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 380px;
-      background: var(--bg-card);
-      border: 2px solid var(--gold);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal h2 {
-      color: var(--gold);
-      font-size: 18px;
-      margin-bottom: 2px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-    .field input {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(252, 209, 22, 0.5);
-      background: var(--bg-dark);
-      color: #fff;
-      font-size: 14px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .modal { width: 100%; max-width: 380px; max-height: 92vh; overflow-y: auto; background: var(--bg-card); border: 2px solid var(--gold); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .modal h2 { color: var(--gold); font-size: 18px; margin-bottom: 2px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1.5px solid rgba(252, 209, 22, 0.5); background: var(--bg-dark); color: #fff; font-size: 14px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .modal-actions .btn { flex: 1; min-width: 90px; }
+    #statusText { font-size: 12px; color: var(--gold); text-align: center; min-height: 16px; }
 
-    #statusText {
-      font-size: 12px;
-      color: var(--gold);
-      text-align: center;
-      min-height: 16px;
+    /* ŞERİT MODU: geniş ve alçak pencereler için yatay düzen */
+    body.strip .app {
+      height: 250px; display: grid;
+      grid-template-columns: 290px 1fr 280px; grid-template-rows: auto auto 1fr;
+      gap: 6px 10px; padding: 8px 8px 8px 24px;
     }
+    body.strip .app > * { min-width: 0; }
+    body.strip .top, body.strip .divider { display: none; }
+    body.strip .score { grid-column: 1; grid-row: 1; margin: 0; gap: 6px; }
+    body.strip .score-box { padding: 6px 4px; }
+    body.strip .score-num { font-size: 34px; }
+    body.strip .vs-badge { font-size: 20px; }
+    body.strip .opponent-bar { grid-column: 1; grid-row: 2; margin: 0; padding: 6px 10px; font-size: 15px; }
+    body.strip .bar { grid-column: 1; grid-row: 3; align-self: end; margin: 0; }
+    body.strip .btn { padding: 7px 2px; font-size: 12px; }
+    body.strip .queue-grid { grid-column: 2; grid-row: 1 / 4; margin: 0; gap: 6px; }
+    body.strip .queue-col { gap: 6px; }
+    body.strip .slot { min-height: 36px; padding: 4px 8px; font-size: 13px; }
+    body.strip .gifts { grid-column: 3; grid-row: 1; margin: 0; gap: 5px; align-self: start; }
+    body.strip .gift-top { font-size: 11px; }
+    body.strip .gift-pts { font-size: 16px; }
+    body.strip .info-row { grid-column: 3; grid-row: 2; margin: 0; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+    body.strip .cta { grid-column: 3; grid-row: 3; margin: 0; align-self: end; font-size: 14px; }
+    body.strip .top-actions { top: 4px; right: 4px; opacity: 0.35; }
+    body.strip .icon-btn { width: 26px; height: 26px; font-size: 13px; border-radius: 8px; }
+    body.strip #dot { top: 8px; left: 8px; }
   </style>
 </head>
 <body>
@@ -471,6 +164,7 @@
     <button class="icon-btn" id="gear" aria-label="Ayarlar">⚙</button>
   </div>
 
+  <div id="stage">
   <main class="app">
     <section class="top">
       <div class="logo" id="logoBox">
@@ -561,6 +255,7 @@
       <button class="btn" id="btnClear">Çıkış</button>
     </footer>
   </main>
+  </div>
 
   <div class="modal-backdrop" id="modal">
     <div class="modal">
@@ -585,6 +280,7 @@
       <div class="modal-actions">
         <button class="btn" id="btnTransparent">Şeffaf Mod</button>
         <button class="btn" id="btnResetScores">Skor Sıfırla</button>
+        <button class="btn" id="btnLayout">Düzen: Otomatik</button>
         <button class="btn" id="btnClose">Kapat</button>
       </div>
     </div>
@@ -609,6 +305,27 @@
     const statusText = document.getElementById('statusText');
     const modal = document.getElementById('modal');
     const btnDemo = document.getElementById('btnDemo');
+    const stage = document.getElementById('stage');
+
+    // Düzen: auto / strip / full  (adres sonuna ?mode=strip ya da ?mode=full eklenebilir)
+    const LAYOUTS = ['auto', 'strip', 'full'];
+    const LAYOUT_NAMES = { auto: 'Otomatik', strip: 'Şerit', full: 'Dikey' };
+    let layout = new URLSearchParams(location.search).get('mode');
+    if (!LAYOUTS.includes(layout)) layout = 'auto';
+
+    function fit() {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const strip = layout === 'strip' || (layout === 'auto' && vw / vh > 1.7);
+      document.body.classList.toggle('strip', strip);
+      stage.style.transform = 'none';
+      const W = strip ? 1000 : 400;
+      stage.style.width = W + 'px';
+      const H = stage.offsetHeight || 1;
+      const s = Math.min(vw / W, vh / H, 2);
+      stage.style.transform = `scale(${s})`;
+      stage.style.left = Math.max(0, (vw - W * s) / 2) + 'px';
+      stage.style.top = Math.max(0, (vh - H * s) / 2) + 'px';
+    }
 
     function renderQueue() {
       colLeft.innerHTML = '';
@@ -634,7 +351,6 @@
       }[m]));
     }
 
-    // Tam Ekran Aç / Kapat
     function toggleFullscreen() {
       const el = document.documentElement;
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -646,7 +362,6 @@
       }
     }
 
-    // Demo Modu
     function updateDemoQueue() {
       queue = Array.from(demoPlayers.values())
         .sort((a, b) => b.points - a.points)
@@ -671,7 +386,6 @@
       dot.className = 'demo';
       statusText.textContent = 'Demo modu aktif (test verisi akıyor)';
 
-      // İlk 5 oyuncuyu hemen doldur
       for (let i = 0; i < 5; i++) {
         const name = DEMO_NAMES[i];
         demoPlayers.set(name, { uniqueId: name, nickname: name, points: (5 - i) * 50 });
@@ -682,17 +396,16 @@
         const name = DEMO_NAMES[Math.floor(Math.random() * DEMO_NAMES.length)];
         const existing = demoPlayers.get(name) || { uniqueId: name, nickname: name, points: 0 };
         const roll = Math.random();
-        let add = 2; // yorum
-        if (roll > 0.85) add = 500;      // Kalp (10)
-        else if (roll > 0.65) add = 250; // Nazar (5)
-        else if (roll > 0.35) add = 50;  // 1 jeton
+        let add = 2;
+        if (roll > 0.85) add = 500;
+        else if (roll > 0.65) add = 250;
+        else if (roll > 0.35) add = 50;
         existing.points += add;
         demoPlayers.set(name, existing);
         updateDemoQueue();
       }, 1600);
     }
 
-    // Socket.io olayları (Demo kapalıyken günceller)
     socket.on('state_update', data => {
       if (demoTimer) return;
       queue = data.queue || [];
@@ -706,7 +419,6 @@
       dot.className = data.state === 'connected' ? 'connected' : data.state === 'connecting' ? 'connecting' : '';
     });
 
-    // Butonlar
     document.getElementById('btnNext').onclick = () => {
       if (queue.length > 0) {
         const first = queue[0];
@@ -736,7 +448,6 @@
       }
     };
 
-    // Ayarlar & Tam Ekran Butonları
     document.getElementById('gear').onclick = () => modal.classList.add('open');
     document.getElementById('btnClose').onclick = () => modal.classList.remove('open');
     document.getElementById('btnFsTop').onclick = toggleFullscreen;
@@ -760,7 +471,20 @@
       tScoreEl.textContent = '0';
     };
 
+    const btnLayout = document.getElementById('btnLayout');
+    function updateLayoutBtn() { btnLayout.textContent = 'Düzen: ' + LAYOUT_NAMES[layout]; }
+    btnLayout.onclick = () => {
+      layout = LAYOUTS[(LAYOUTS.indexOf(layout) + 1) % LAYOUTS.length];
+      updateLayoutBtn();
+      fit();
+    };
+
+    window.addEventListener('resize', fit);
+    window.addEventListener('orientationchange', fit);
+    updateLayoutBtn();
     renderQueue();
+    fit();
+    setTimeout(fit, 300);
   </script>
 </body>
 </html>
