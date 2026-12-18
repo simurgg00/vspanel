@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAME ON LIVE - FC Mobile VS</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0D0B26;
+      --bg-card: #14103B;
+      --gold: #FCD116;
+      --gold-dim: #b89600;
+      --red: #E31847;
+      --blue: #1660c7;
+      --blue-dark: #0d3a7d;
+      --red-card: #c71636;
+      --red-dark: #7d0d21;
+      --text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.transparent-mode {
+      background: transparent !important;
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border-left: 3px solid var(--gold);
+      border-right: 3px solid var(--gold);
+      padding: 12px 12px 16px;
+      background: radial-gradient(circle at top, #1b164d 0%, var(--bg-dark) 65%);
+      box-shadow: inset 0 0 24px rgba(252, 209, 22, 0.12);
+      position: relative;
+    }
+
+    body.transparent-mode .app {
+      background: transparent !important;
+      border-color: rgba(252, 209, 22, 0.6);
+      box-shadow: none;
+    }
+
+    /* Durum noktası & Ayarlar ikonu */
+    #dot {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      z-index: 50;
+    }
+    #dot.connecting { background: #facc15; box-shadow: 0 0 8px #facc15; }
+    #dot.connected { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+
+    #gear {
+      position: fixed;
+      top: 8px;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(20, 16, 59, 0.85);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    /* Üst Logo ve FC Mobile Kartı */
+    .top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .logo, .fc {
+      width: 112px;
+      height: 112px;
+      background: var(--gold);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .fc-label {
+      color: #14103B;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    .fc-name {
+      background: #14103B;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      max-width: 96%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Skor Tablosu */
+    .score {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .score-box {
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .score-box.streamer {
+      background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
+      border: 1.5px solid #4fa3ff;
+    }
+
+    .score-box.followers {
+      background: linear-gradient(180deg, var(--red-card) 0%, var(--red-dark) 100%);
+      border: 1.5px solid #ff6b81;
+    }
+
+    .score-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: 0.95;
+    }
+
+    .score-num {
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    }
+
+    .vs-badge {
+      color: var(--gold);
+      font-size: 28px;
+      font-weight: 900;
+      font-style: italic;
+      text-shadow: 0 2px 10px rgba(252, 209, 22, 0.5);
+    }
+
+    /* Aktif Rakip Çubuğu */
+    .opponent-bar {
+      background: rgba(20, 16, 59, 0.92);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+      box-shadow: 0 0 14px rgba(252, 209, 22, 0.2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* VS SIRASI Başlık */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .divider span {
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    /* 10 Kişilik 2x5 Liste */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      list-style: none;
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .queue-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .slot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(20, 16, 59, 0.85);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .slot.empty {
+      background: rgba(13, 11, 38, 0.55);
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.35);
+    }
+
+    .slot.rank-1 {
+      border-color: var(--gold);
+      background: linear-gradient(90deg, rgba(252, 209, 22, 0.22), rgba(20, 16, 59, 0.92));
+      box-shadow: 0 0 12px rgba(252, 209, 22, 0.25);
+    }
+    .slot.rank-2 { border-color: #cbd5e1; }
+    .slot.rank-3 { border-color: #d97706; }
+
+    .rank-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .slot.rank-1 .rank-num { background: var(--gold); color: #14103B; }
+    .slot.rank-2 .rank-num { background: #cbd5e1; color: #0f172a; }
+    .slot.rank-3 .rank-num { background: #d97706; color: #fff; }
+
+    .slot-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .slot-pts {
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* CTA & Hediye Puan Kartları */
+    .cta {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .cta span {
+      background: var(--gold);
+      color: #14103B;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 900;
+      margin: 0 2px;
+    }
+
+    .gifts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .gift-card {
+      background: rgba(20, 16, 59, 0.9);
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .gift-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .gift-pts {
+      color: var(--gold);
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .gift-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f1f5f9;
+      margin-bottom: 12px;
+    }
+
+    /* Alt Kontrol Çubuğu (Çakışmasız) */
+    .bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(252, 209, 22, 0.25);
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: #fff;
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--gold); color: #14103B; }
+    .btn.blue { background: var(--blue-dark); border-color: #4fa3ff; }
+    .btn.red { background: var(--red-dark); border-color: #ff6b81; }
+
+    /* Ayarlar Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h2 {
+      color: var(--gold);
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(252, 209, 22, 0.5);
+      background: var(--bg-dark);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-actions .btn { flex: 1; }
+
+    #statusText {
+      font-size: 12px;
+      color: var(--gold);
+      text-align: center;
+      min-height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="dot" title="Bağlantı Durumu"></div>
+  <button id="gear" aria-label="Ayarlar">⚙</button>
+
+  <main class="app">
+    <section class="top">
+      <div class="logo" id="logoBox">
+        <svg viewBox="0 0 120 120" width="100%" height="100%">
+          <rect width="120" height="120" fill="#FCD116"/>
+          <path d="M44 26 Q60 12 76 26" fill="none" stroke="#14103B" stroke-width="5" stroke-linecap="round"/>
+          <path d="M50 34 Q60 24 70 34" fill="none" stroke="#14103B" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="60" cy="40" r="4" fill="#E31847"/>
+          <path d="M32 48 H88 C98 48 103 60 100 72 C98 80 91 83 84 78 L75 72 H45 L36 78 C29 83 22 80 20 72 C17 60 22 48 32 48Z" fill="#14103B"/>
+          <rect x="33" y="59" width="14" height="4" rx="1.5" fill="#fff"/>
+          <rect x="38" y="54" width="4" height="14" rx="1.5" fill="#fff"/>
+          <polygon points="56,55 66,61 56,67" fill="#fff"/>
+          <circle cx="80" cy="54" r="3.5" fill="#00d2ff"/>
+          <circle cx="86" cy="60" r="3.5" fill="#FCD116"/>
+          <circle cx="80" cy="66" r="3.5" fill="#ff4d79"/>
+          <circle cx="74" cy="60" r="3.5" fill="#4ade80"/>
+          <text x="60" y="96" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="14" fill="#14103B">GAME ON</text>
+          <rect x="38" y="100" width="44" height="14" rx="7" fill="#E31847"/>
+          <text x="60" y="111" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="10" fill="#fff">LIVE</text>
+        </svg>
+      </div>
+      <div class="fc">
+        <div class="fc-label">FC MOBILE</div>
+        <div class="fc-name" id="fcName">simurgg</div>
+      </div>
+    </section>
+
+    <section class="score">
+      <div class="score-box streamer">
+        <div class="score-title">YAYINCI</div>
+        <div class="score-num" id="sScore">0</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="score-box followers">
+        <div class="score-title">TAKİPÇİLER</div>
+        <div class="score-num" id="tScore">0</div>
+      </div>
+    </section>
+
+    <div class="opponent-bar" id="oppBar">Rakip bekleniyor</div>
+
+    <div class="divider"><span>VS SIRASI</span></div>
+
+    <section class="queue-grid">
+      <ul class="queue-col" id="colLeft"></ul>
+      <ul class="queue-col" id="colRight"></ul>
+    </section>
+
+    <div class="cta">Oynamak için yoruma <span>VS</span> yaz</div>
+
+    <section class="gifts">
+      <div class="gift-card">
+        <div class="gift-top">1 jeton</div>
+        <div class="gift-pts">50 P</div>
+      </div>
+      <div class="gift-card">
+        <div class="gift-top">
+          <svg class="gift-icon" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="30" fill="#0d47ff"/>
+            <circle cx="32" cy="34" r="19" fill="#ffffff"/>
+            <circle cx="32" cy="36" r="12" fill="#38bdf8"/>
+            <circle cx="32" cy="38" r="6" fill="#0b1120"/>
+          </svg>
+          Nazar (5)
+        </div>
+        <div class="gift-pts">250 P</div>
+      </div>
+      <div class="gift-card">
+        <div class="gift-top">
+          <svg class="gift-icon" viewBox="0 0 64 64">
+            <path d="M32 56s-22-13.5-22-30a13 13 0 0 1 22-9 13 13 0 0 1 22 9c0 16.5-22 30-22 30z" fill="#ef1b2d"/>
+          </svg>
+          Kalp (10)
+        </div>
+        <div class="gift-pts">500 P</div>
+      </div>
+    </section>
+
+    <div class="info-row">
+      <span>💬 yorum = 2 P</span>
+      <span>❤️ 10 beğeni = 1 P</span>
+    </div>
+
+    <footer class="bar">
+      <button class="btn primary" id="btnNext">Rakip</button>
+      <button class="btn blue" id="btnPlusY">+Y</button>
+      <button class="btn red" id="btnPlusT">+T</button>
+      <button class="btn" id="btnClear">Çıkış</button>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2>Yayın & Bağlantı Ayarları</h2>
+      <div class="field">
+        <label>TikTok Kullanıcı Adı (@ olmadan)</label>
+        <input id="ttUser" type="text" placeholder="örn: simurgg_live" />
+      </div>
+      <div class="field">
+        <label>FC Mobile Adı</label>
+        <input id="fcInput" type="text" value="simurgg" />
+      </div>
+      <div id="statusText">Sunucu bekleniyor...</div>
+      <div class="modal-actions">
+        <button class="btn primary" id="btnConnect">Bağlan</button>
+        <button class="btn red" id="btnDisconnect">Kes</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="btnTransparent">Şeffaf Mod</button>
+        <button class="btn" id="btnResetScores">Skor Sıfırla</button>
+        <button class="btn" id="btnClose">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const socket = io();
+    let sScore = 0;
+    let tScore = 0;
+    let queue = [];
+
+    const colLeft = document.getElementById('colLeft');
+    const colRight = document.getElementById('colRight');
+    const oppBar = document.getElementById('oppBar');
+    const sScoreEl = document.getElementById('sScore');
+    const tScoreEl = document.getElementById('tScore');
+    const dot = document.getElementById('dot');
+    const statusText = document.getElementById('statusText');
+    const modal = document.getElementById('modal');
+
+    function renderQueue() {
+      colLeft.innerHTML = '';
+      colRight.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const p = queue[i];
+        const li = document.createElement('li');
+        li.className = 'slot ' + (p ? `rank-${i + 1}` : 'empty');
+        li.innerHTML = p
+          ? `<span class="rank-num">${i + 1}</span>
+             <span class="slot-name">${escapeHtml(p.nickname || p.uniqueId)}</span>
+             <span class="slot-pts">${p.points} P</span>`
+          : `<span class="rank-num">${i + 1}</span>
+             <span class="slot-name">—</span>`;
+        if (i < 5) colLeft.appendChild(li);
+        else colRight.appendChild(li);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    // Socket.io olayları
+    socket.on('state_update', data => {
+      queue = data.queue || [];
+      renderQueue();
+      dot.className = data.connected ? 'connected' : '';
+    });
+
+    socket.on('status', data => {
+      statusText.textContent = data.message || '';
+      dot.className = data.state === 'connected' ? 'connected' : data.state === 'connecting' ? 'connecting' : '';
+    });
+
+    // Butonlar
+    document.getElementById('btnNext').onclick = () => {
+      if (queue.length > 0) {
+        oppBar.textContent = `⚔️ ${queue[0].nickname || queue[0].uniqueId}`;
+        socket.emit('pop_first');
+      } else {
+        oppBar.textContent = 'Rakip bekleniyor';
+      }
+    };
+
+    document.getElementById('btnPlusY').onclick = () => { sScore++; sScoreEl.textContent = sScore; };
+    document.getElementById('btnPlusT').onclick = () => { tScore++; tScoreEl.textContent = tScore; };
+    document.getElementById('btnClear').onclick = () => {
+      if (confirm('Sıra listesi tamamen temizlensin mi?')) {
+        socket.emit('reset_queue');
+        oppBar.textContent = 'Rakip bekleniyor';
+      }
+    };
+
+    // Ayarlar Modal
+    document.getElementById('gear').onclick = () => modal.classList.add('open');
+    document.getElementById('btnClose').onclick = () => modal.classList.remove('open');
+
+    document.getElementById('fcInput').oninput = e => {
+      document.getElementById('fcName').textContent = e.target.value || 'simurgg';
+    };
+
+    document.getElementById('btnConnect').onclick = () => {
+      const user = document.getElementById('ttUser').value.trim();
+      if (user) socket.emit('connect_tiktok', user);
+    };
+    document.getElementById('btnDisconnect').onclick = () => socket.emit('disconnect_tiktok');
+    document.getElementById('btnTransparent').onclick = () => document.body.classList.toggle('transparent-mode');
+    document.getElementById('btnResetScores').onclick = () => {
+      sScore = 0; tScore = 0;
+      sScoreEl.textContent = '0';
+      tScoreEl.textContent = '0';
+    };
+
+    renderQueue();
+  </script>
+</body>
+</html>
